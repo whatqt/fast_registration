@@ -38,12 +38,3 @@ async fn main() {
 
 
 }
-
-
-// async fn test() {
-//     let url_db: &str = "postgres://rustTest:1234@localhost:5432/hello_server";
-//     let mut opt = ConnectOptions::new(url_db);
-//     let db: DatabaseConnection = Database::connect(opt).await?;
-
-
-// }
