@@ -1,4 +1,4 @@
-use crate::orm::crud::users::create_users::create_user;
+use crate::{orm::crud::users::create_users::create_user};
 use axum::{
     Json, 
     http::{StatusCode},
@@ -25,14 +25,26 @@ pub struct ResponseRegistration{
 pub async fn registration(
     Json(payload): Json<BodyInfoUser>
 ) -> impl IntoResponse{
-    create_user(
+    let user = create_user(
         &payload.username.to_owned(),
         &payload.email.to_owned(),
         &payload.password.to_owned(),
         &payload.jwt_refresh_token.to_owned(),
     ).await;
-    let response: ResponseRegistration = ResponseRegistration {
-        response: "Пользователь был успешно создан".to_string()
-    };
-    (StatusCode::ACCEPTED, Json(response))
+    match user{
+        Ok(_) => {
+            let response: ResponseRegistration = ResponseRegistration {
+                response: "Пользователь был успешно создан".to_string()
+            };
+            (StatusCode::ACCEPTED, Json(response))
+        },
+        Err(err_msg) => {
+            let info_respons: String = "Неудалось создать пользователя. Ошибка: ".to_string(); 
+            let response: ResponseRegistration = ResponseRegistration {
+                response: info_respons + &err_msg.to_string()
+            };
+            (StatusCode::NOT_ACCEPTABLE, Json(response))
+        }
+    }
+
 }
